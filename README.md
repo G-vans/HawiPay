@@ -65,6 +65,21 @@ Rates will continue to stream into `rate_snapshots` and matching `AlertSubscript
 
 `email` channel currently routes to the logger adapter for simple console output.
 
+## Circle x402 sandbox (payment execution)
+Endpoints:
+- `POST /api/v1/executions` – create a payment execution request (amount, corridor, currencies)
+- `GET /api/v1/executions` – inspect the execution log/status
+
+Environment variables:
+| Variable | Purpose |
+| --- | --- |
+| `CIRCLE_API_KEY` | If set, real Circle API calls will be attempted. Leave blank for stubbed responses. |
+| `CIRCLE_API_BASE` | Override API base (defaults to `https://api.circle.com`, but we simulate sandbox when no key). |
+| `CIRCLE_PROFILE_ID` | Wallet/profile identifier when hitting the real API. |
+| `CIRCLE_CALLBACK_DELAY_SECONDS` | How long the simulator waits before marking an execution as completed (default 8s). |
+
+When no Circle credentials are present, the service generates deterministic stub transfers and uses `CircleCallbackJob` to mark them completed after a short delay—perfect for hackathon demos.
+
 ## Tests
 ```bash
 bin/rails test
