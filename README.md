@@ -28,9 +28,21 @@ bin/dev   # or bin/rails server
 
 ## Domain objects & services
 - `Corridor`, `RateSnapshot`, `AlertSubscription` models + migrations with sensible indexes/defaults
-- `RateFetchers::BaseFetcher` + stub `Wise`, `Mpesa`, `Crypto` implementations (ready for real API wiring)
+- `RateFetchers::BaseFetcher` + Wise/M-Pesa/Crypto implementations (real HTTP calls when credentials are present, otherwise logged stubs)
 - `Decision::OpportunityBuilder` to score routes and emit presentation-friendly data
 - Presenters keep the API payloads tidy for the eventual OpenClaw skill + messaging layer
+
+## Environment & secrets
+Set the following to enable live data:
+
+| Variable | Purpose |
+| --- | --- |
+| `WISE_API_KEY` | Bearer token for the Wise Rates API |
+| `WISE_FEE_FLAT_CENTS` / `WISE_FEE_PERCENT` | Optional overrides for Wise fee assumptions |
+| `MPESA_RATES_URL` | Endpoint that returns latest M-Pesa conversion info (JSON) |
+| `MPESA_RATES_TOKEN` | Optional auth token/header for the M-Pesa endpoint |
+
+Without these, the fetchers fall back to deterministic stub data and log a warning, so local dev/tests keep working.
 
 ## Tests
 ```bash

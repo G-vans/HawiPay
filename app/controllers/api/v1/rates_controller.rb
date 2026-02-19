@@ -47,7 +47,7 @@ module Api
           fee_percent: result.fee_percent,
           effective_rate: result.effective_rate,
           raw_payload: result.raw_payload,
-          recorded_at: Time.current
+          recorded_at: result.recorded_at || Time.current
         )
       end
     end
