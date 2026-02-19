@@ -58,7 +58,9 @@ Rates will continue to stream into `rate_snapshots` and matching `AlertSubscript
 ## Alert transports (env vars)
 | Variable | Purpose |
 | --- | --- |
-| `WHATSAPP_API_URL` / `WHATSAPP_API_TOKEN` / `WHATSAPP_SENDER` | Real WhatsApp Business/Twilio endpoint + auth. Missing values fall back to log-only stubs. |
+| `WHATSAPP_TRANSPORT` | `wacli`, `api`, or blank (auto). `wacli` uses the local CLI, `api` hits the configured HTTP endpoint, blank auto-selects based on available creds. |
+| `WACLI_PATH` | Path to the `wacli` binary (defaults to `wacli`). Make sure `wacli auth` has been run before dispatching. |
+| `WHATSAPP_API_URL` / `WHATSAPP_API_TOKEN` / `WHATSAPP_SENDER` | Real WhatsApp Business/Twilio endpoint + auth. Missing values fall back to stub/log unless `WHATSAPP_TRANSPORT=wacli`. |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token. Target chat IDs are stored per subscription. |
 
 `email` channel currently routes to the logger adapter for simple console output.
