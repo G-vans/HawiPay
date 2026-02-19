@@ -44,12 +44,24 @@ Set the following to enable live data:
 
 Without these, the fetchers fall back to deterministic stub data and log a warning, so local dev/tests keep working.
 
-## Background polling
-Solid Queue + `config/recurring.yml` now trigger `RatePollingJob` every 2 minutes in development (5 minutes in production). To run the queue/recurring worker locally:
+## Background polling & alerts
+Solid Queue + `config/recurring.yml` handle both rate ingestion and alert dispatching:
+- `RatePollingJob` every 2 minutes (dev) / 5 minutes (prod)
+- `AlertDispatchJob` every 3 minutes (dev) / 5 minutes (prod)
+
+Run the jobs/recurring worker locally:
 ```bash
 bin/jobs start
 ```
-This spawns the Solid jobs runner + recurring scheduler so rates keep streaming into `rate_snapshots` even when the API isn’t hit.
+Rates will continue to stream into `rate_snapshots` and matching `AlertSubscription`s will fan out messages via the configured adapters.
+
+## Alert transports (env vars)
+| Variable | Purpose |
+| --- | --- |
+| `WHATSAPP_API_URL` / `WHATSAPP_API_TOKEN` / `WHATSAPP_SENDER` | Real WhatsApp Business/Twilio endpoint + auth. Missing values fall back to log-only stubs. |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot token. Target chat IDs are stored per subscription. |
+
+`email` channel currently routes to the logger adapter for simple console output.
 
 ## Tests
 ```bash

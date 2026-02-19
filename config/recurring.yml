@@ -14,6 +14,10 @@ development:
     class: RatePollingJob
     queue: rates
     schedule: every 2 minutes
+  alert_dispatch:
+    class: AlertDispatchJob
+    queue: alerts
+    schedule: every 3 minutes
 
 production:
   clear_solid_queue_finished_jobs:
@@ -22,4 +26,8 @@ production:
   rate_polling:
     class: RatePollingJob
     queue: rates
+    schedule: every 5 minutes
+  alert_dispatch:
+    class: AlertDispatchJob
+    queue: alerts
     schedule: every 5 minutes

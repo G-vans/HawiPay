@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_19_085713) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_19_132058) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "alert_events", force: :cascade do |t|
+    t.bigint "alert_subscription_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "dispatched_at"
+    t.text "error_message"
+    t.jsonb "payload", default: {}, null: false
+    t.string "provider", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.index ["alert_subscription_id"], name: "index_alert_events_on_alert_subscription_id"
+    t.index ["dispatched_at"], name: "index_alert_events_on_dispatched_at"
+    t.index ["status"], name: "index_alert_events_on_status"
+  end
 
   create_table "alert_subscriptions", force: :cascade do |t|
     t.boolean "auto_execute", default: false, null: false
@@ -59,5 +73,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_19_085713) do
     t.index ["source_currency", "destination_currency", "recorded_at"], name: "index_rate_snapshots_on_currency_and_time"
   end
 
+  add_foreign_key "alert_events", "alert_subscriptions"
   add_foreign_key "alert_subscriptions", "corridors"
 end

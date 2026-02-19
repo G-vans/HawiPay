@@ -1,5 +1,6 @@
 class AlertSubscription < ApplicationRecord
   belongs_to :corridor
+  has_many :alert_events, dependent: :destroy
 
   CHANNELS = %w[whatsapp telegram email].freeze
 

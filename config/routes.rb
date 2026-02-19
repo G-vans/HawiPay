@@ -6,6 +6,7 @@ Rails.application.routes.draw do
       resources :rates, only: :index
       resources :opportunities, only: :index
       resources :subscriptions, only: :create
+      resources :alerts, only: :index
     end
   end
 end
