@@ -44,6 +44,13 @@ Set the following to enable live data:
 
 Without these, the fetchers fall back to deterministic stub data and log a warning, so local dev/tests keep working.
 
+## Background polling
+Solid Queue + `config/recurring.yml` now trigger `RatePollingJob` every 2 minutes in development (5 minutes in production). To run the queue/recurring worker locally:
+```bash
+bin/jobs start
+```
+This spawns the Solid jobs runner + recurring scheduler so rates keep streaming into `rate_snapshots` even when the API isn’t hit.
+
 ## Tests
 ```bash
 bin/rails test
