@@ -92,6 +92,12 @@ When no Circle credentials are present, the service generates deterministic stub
 - Run once with `bin/hawipay_agent` (used by cron) or wire into Solid Queue via `AgentLoopJob`.
 - Every execution + reply is logged to `AgentDecision` for audits, including when auto execution was blocked for manual review.
 
+## Demo + content assets
+- `notes/hawipay-demo-plan.md` lists the exact steps for refreshing data, capturing dashboard screenshots, and saving terminal logs.
+- `lib/tasks/demo.rake` exposes `hawipay:demo:seed`, `hawipay:demo:metrics`, and `hawipay:demo:timeline` so you can generate repeatable snapshots before recording.
+- `script/demo_run.sh` chains the seed + metrics tasks for a one-liner refresh.
+- `notes/hawipay-content-drafts.md` holds LinkedIn/Twitter/article copy, while `notes/hawipay-build-log.md` tracks milestones for your retrospective.
+
 ## Operations dashboard
 Visit `http://localhost:3000/dashboard` to see a lightweight console with:
 - Current best opportunity (provider, effective rate, savings bps)

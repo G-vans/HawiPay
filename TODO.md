@@ -29,7 +29,7 @@ Track remaining work from the architecture + rollout plan. Update as tasks move.
 - [x] Expand tests covering happy paths + failure escalations *(see `api_v1_executions_test`, `api_v1_circle_callbacks_test`, `payments/policy_gate_test`)*
 
 ## 6. Demo & Content Assets
-- [ ] Capture dashboard screenshots + terminal logs of end-to-end run
-- [ ] Collect metrics: alert counts, savings vs baseline, execution latency
-- [ ] Draft LinkedIn/Twitter threads + long-form article per plan
-- [ ] Maintain build log (date, milestone, lesson) for future posts
+- [ ] Capture dashboard screenshots + terminal logs of end-to-end run *(see `notes/hawipay-demo-plan.md` for the asset checklist + commands)*
+- [x] Collect metrics: alert counts, savings vs baseline, execution latency *(`lib/tasks/demo.rake` + `script/demo_run.sh`)*
+- [x] Draft LinkedIn/Twitter threads + long-form article per plan *(copy lives in `notes/hawipay-content-drafts.md`)*
+- [x] Maintain build log (date, milestone, lesson) for future posts *(started `notes/hawipay-build-log.md` with latest progress)*
