@@ -2,7 +2,7 @@ class AlertDispatchJob < ApplicationJob
   queue_as :alerts
 
   def perform
-    opportunity = Decision::OpportunityBuilder.new(latest_rates).call
+    opportunity = Decision::OpportunityBuilder.new(latest_rates, corridor: active_corridor).call
     Alerts::Dispatcher.new(opportunity: opportunity).call
   end
 
@@ -14,5 +14,9 @@ class AlertDispatchJob < ApplicationJob
                 .group_by(&:provider)
                 .values
                 .map(&:first)
+  end
+
+  def active_corridor
+    Corridor.active.find_by(source_currency: "GBP", destination_currency: "KES")
   end
 end

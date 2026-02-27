@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../config/environment"
+
+puts "[hawipay_agent] starting #{Time.now}" if ENV["HAWIPAY_AGENT_VERBOSE"]
+Agents::HawipayLoop.call
+puts "[hawipay_agent] done" if ENV["HAWIPAY_AGENT_VERBOSE"]

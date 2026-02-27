@@ -10,9 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_27_100300) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_27_105600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "agent_decisions", force: :cascade do |t|
+    t.string "action", null: false
+    t.string "actor", default: "agent", null: false
+    t.bigint "alert_event_id"
+    t.bigint "alert_subscription_id", null: false
+    t.boolean "auto_executed", default: false, null: false
+    t.jsonb "context", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.decimal "effective_rate", precision: 18, scale: 8
+    t.decimal "savings_bps", precision: 12, scale: 2
+    t.datetime "updated_at", null: false
+    t.index ["action"], name: "index_agent_decisions_on_action"
+    t.index ["actor"], name: "index_agent_decisions_on_actor"
+    t.index ["alert_event_id"], name: "index_agent_decisions_on_alert_event_id"
+    t.index ["alert_subscription_id"], name: "index_agent_decisions_on_alert_subscription_id"
+  end
 
   create_table "alert_events", force: :cascade do |t|
     t.bigint "alert_subscription_id", null: false
@@ -35,7 +52,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_100300) do
     t.datetime "created_at", null: false
     t.jsonb "metadata", default: {}, null: false
     t.integer "min_savings_bps", default: 0, null: false
+    t.datetime "snoozed_until"
     t.string "target", null: false
+    t.decimal "threshold_offset_bps", precision: 10, scale: 2, default: "0.0", null: false
     t.datetime "updated_at", null: false
     t.index ["channel", "target"], name: "index_alert_subscriptions_on_channel_and_target"
     t.index ["corridor_id"], name: "index_alert_subscriptions_on_corridor_id"
@@ -217,6 +236,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_100300) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  add_foreign_key "agent_decisions", "alert_events"
+  add_foreign_key "agent_decisions", "alert_subscriptions"
   add_foreign_key "alert_events", "alert_subscriptions"
   add_foreign_key "alert_subscriptions", "corridors"
   add_foreign_key "payment_executions", "corridors"

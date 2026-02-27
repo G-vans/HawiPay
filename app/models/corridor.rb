@@ -10,4 +10,8 @@ class Corridor < ApplicationRecord
   def currency_pair
     [source_currency, destination_currency].join("→")
   end
+
+  def matches_pair?(source, destination)
+    source_currency == source && destination_currency == destination
+  end
 end

@@ -19,9 +19,9 @@ Track remaining work from the architecture + rollout plan. Update as tasks move.
 - [x] Ensure AlertDispatchJob fans out to real transports and logs delivery outcomes *(dispatcher instrumentation + JSON logs via `alerts.dispatch` events)*
 
 ## 4. OpenClaw Agent Workflow
-- [ ] Build HawiPay agent/skill that polls `/api/v1/opportunities`
-- [ ] Encode per-user prefs (thresholds, auto-exec) and audit logs for decisions
-- [ ] Hook agent responses to alert replies (execute/hold/etc.)
+- [x] Build HawiPay agent/skill that polls `/api/v1/opportunities` *(see `Agents::HawipayLoop`, `AgentLoopJob`, and `bin/hawipay_agent` runner)*
+- [x] Encode per-user prefs (thresholds, auto-exec) and audit logs for decisions *(new subscription fields, snooze/threshold offsets, `AgentDecision` + logger)*
+- [x] Hook agent responses to alert replies (execute/hold/etc.) *(WhatsApp/Telegram replies POST to `/api/v1/alert_replies` handled by `Alerts::ReplyHandler`)*
 
 ## 5. Circle x402 Integration
 - [ ] Replace stubbed `Payments::ExecutionService` with real Circle API calls (signing + profile ID)

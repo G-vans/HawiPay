@@ -35,7 +35,8 @@ module Alerts
       corridor = subscription.corridor
       return false unless corridor&.active?
       return false unless corridor.source_currency == @opportunity.source_currency && corridor.destination_currency == @opportunity.destination_currency
-      return false if subscription.min_savings_bps.positive? && (@opportunity.savings_bps || 0) < subscription.min_savings_bps
+      return false if subscription.snoozed?
+      return false if subscription.effective_min_savings_bps.positive? && (@opportunity.savings_bps || 0) < subscription.effective_min_savings_bps
 
       true
     end

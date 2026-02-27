@@ -9,7 +9,8 @@ Rails.application.routes.draw do
       resources :opportunities, only: :index
       resources :subscriptions, only: :create
       resources :alerts, only: :index
-      resources :executions, only: [:index, :create]
+      resources :executions, only: %i[index create]
+      resources :alert_replies, only: :create
       post "circle/callback" => "circle_callbacks#create"
     end
   end
