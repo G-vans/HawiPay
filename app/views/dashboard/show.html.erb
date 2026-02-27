@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>HawiPay Console</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 20px;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      h1 {
+        margin-bottom: 1rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 2rem;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      }
+      .card h2 {
+        margin-top: 0;
+        font-size: 1.1rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th, td {
+        text-align: left;
+        padding: 6px 4px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.9rem;
+      }
+      th {
+        font-weight: 600;
+        color: #475569;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+      .badge.success {
+        background: #bbf7d0;
+        color: #14532d;
+      }
+      .badge.warn {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>HawiPay Operations Console</h1>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Top Opportunity</h2>
+        <% if @opportunity %>
+          <p><strong><%= @opportunity.provider.upcase %></strong> → <%= @opportunity.effective_rate.to_f %> (<%= @opportunity.savings_bps %> bps)
+          <br><span class="muted"><%= @opportunity.summary %></span></p>
+        <% else %>
+          <p class="muted">No active opportunity (fetchers may be warming up).</p>
+        <% end %>
+      </div>
+
+      <div class="card">
+        <h2>Recent Rate Snapshots</h2>
+        <% if @rate_snapshots.any? %>
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Rate</th>
+                <th>Recorded</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @rate_snapshots.each do |snapshot| %>
+                <tr>
+                  <td><%= snapshot.provider.upcase %></td>
+                  <td><%= snapshot.effective_rate.to_f %></td>
+                  <td><%= time_ago_in_words(snapshot.recorded_at) %> ago</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="muted">No snapshots yet.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Alert Activity</h2>
+        <% if @alert_events.any? %>
+          <table>
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Status</th>
+                <th>Sent</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @alert_events.each do |event| %>
+                <tr>
+                  <td><%= event.provider %></td>
+                  <td>
+                    <span class="badge <%= event.status == "dispatched" ? "success" : event.status == "failed" ? "warn" : "" %>">
+                      <%= event.status %>
+                    </span>
+                  </td>
+                  <td><%= event.dispatched_at ? time_ago_in_words(event.dispatched_at) + " ago" : "pending" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="muted">No alerts have been sent yet.</p>
+        <% end %>
+      </div>
+
+      <div class="card">
+        <h2>Payment Executions</h2>
+        <% if @executions.any? %>
+          <table>
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Status</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @executions.each do |execution| %>
+                <tr>
+                  <td><%= execution.route %></td>
+                  <td>
+                    <span class="badge <%= execution.completed? ? "success" : execution.failed? ? "warn" : "" %>">
+                      <%= execution.status %>
+                    </span>
+                  </td>
+                  <td><%= execution.amount_cents / 100.0 %> <%= execution.source_currency %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="muted">No executions yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </body>
+</html>

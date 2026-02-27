@@ -69,6 +69,7 @@ Rates will continue to stream into `rate_snapshots` and matching `AlertSubscript
 Endpoints:
 - `POST /api/v1/executions` – create a payment execution request (amount, corridor, currencies)
 - `GET /api/v1/executions` – inspect the execution log/status
+- `POST /api/v1/circle/callback` – mock (or real) webhook target that updates execution status
 
 Environment variables:
 | Variable | Purpose |
@@ -79,6 +80,15 @@ Environment variables:
 | `CIRCLE_CALLBACK_DELAY_SECONDS` | How long the simulator waits before marking an execution as completed (default 8s). |
 
 When no Circle credentials are present, the service generates deterministic stub transfers and uses `CircleCallbackJob` to mark them completed after a short delay—perfect for hackathon demos.
+
+## Operations dashboard
+Visit `http://localhost:3000/dashboard` to see a lightweight console with:
+- Current best opportunity (provider, effective rate, savings bps)
+- Recent rate snapshots
+- Alert delivery history
+- Payment execution log
+
+This page renders even though the app is API-first by using a dedicated `DashboardController` (HTML-only) so you can screen-share the autonomous loop during judging.
 
 ## Tests
 ```bash

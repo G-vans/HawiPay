@@ -45,7 +45,7 @@ module Payments
 
     def schedule_callback(execution, _response)
       delay_seconds = ENV.fetch("CIRCLE_CALLBACK_DELAY_SECONDS", 8).to_i
-      CircleCallbackJob.set(wait: delay_seconds.seconds).perform_later(execution.id)
+      ::CircleCallbackJob.set(wait: delay_seconds.seconds).perform_later(execution.id)
     end
   end
 end
