@@ -17,6 +17,11 @@ module Decision
 
     DEFAULT_LOOKBACK_HOURS = 24
 
+    # Rates should represent one corridor (e.g., GBP→KES). Corridor metadata controls
+    # alert semantics: threshold_rate determines when an alert should upgrade from "nice to know"
+    # to "actionable". Future corridors (e.g., USD→KES) can carry different thresholds without
+    # changing the agent logic — this builder simply enriches the opportunity payload to tell
+    # the downstream alert layer whether the policy line was crossed.
     def initialize(rates, corridor: nil, lookback_hours: DEFAULT_LOOKBACK_HOURS)
       @rates = rates.compact
       @corridor = corridor

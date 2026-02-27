@@ -32,3 +32,16 @@ ActiveSupport::Notifications.subscribe("rate_ingestion.poller") do |_name, _star
     )
   )
 end
+
+ActiveSupport::Notifications.subscribe("alerts.dispatch") do |_name, start, finish, _id, payload|
+  Rails.logger.info(
+    JSON.generate(
+      event: "alert_dispatch",
+      provider: payload[:provider],
+      subscription_id: payload[:subscription_id],
+      target: payload[:target],
+      corridor_id: payload[:corridor_id],
+      duration_ms: ((finish - start) * 1000).round(2)
+    )
+  )
+end

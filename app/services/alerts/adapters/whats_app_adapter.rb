@@ -74,10 +74,16 @@ module Alerts
 
       def render_message(event)
         <<~MSG.strip
-          HawiPay Alert:
+          HawiPay Alert
           #{event.payload[:summary]}
           Savings: #{event.payload[:savings_bps]} bps
           Rate: #{event.payload[:effective_rate]}
+
+          Reply:
+          • EXECUTE [amount]
+          • SNOOZE [minutes]
+          • THRESHOLD +/-0.1%
+          • SUMMARY
         MSG
       end
     end

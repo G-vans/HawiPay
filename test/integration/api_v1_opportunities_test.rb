@@ -34,6 +34,7 @@ class ApiV1OpportunitiesTest < ActionDispatch::IntegrationTest
     assert_equal "GBP", data.fetch("source_currency")
     assert data.fetch("percentile_rank").present?
     assert_includes [true, false], data.fetch("threshold_hit")
+    assert_equal 162.5, data.fetch("threshold_rate").to_f
     assert data.fetch("details").fetch("baseline_effective_rate")
   end
 end

@@ -10,13 +10,13 @@ Track remaining work from the architecture + rollout plan. Update as tasks move.
 ## 2. Decision Engine Depth
 - [x] Extend `Decision::OpportunityBuilder` with volatility percentiles + configurable thresholds *(percentile/threshold fields surfaced via API presenter)*
 - [x] Persist historical spreads/percentiles for dashboard charts *(analytics columns on `rate_snapshots` + `RateSnapshots::AnalyticsCalculator`)*
-- [ ] Document corridor-specific rules in code comments/tests
+- [x] Document corridor-specific rules in code comments/tests *(inline docstring in `OpportunityBuilder` + integration test asserting thresholds)*
 
 ## 3. Alert Transports & Reply Grammar
-- [ ] Finish WhatsApp adapter (wacli + API modes) and wire env vars
-- [ ] Finish Telegram bot adapter + chat ID storage
-- [ ] Implement reply parser (`EXECUTE`, `SNOOZE`, `THRESHOLD +/-X`, `SUMMARY`)
-- [ ] Ensure AlertDispatchJob fans out to real transports and logs delivery outcomes
+- [x] Finish WhatsApp adapter (wacli + API modes) and wire env vars *(adapter now auto-selects transport, raises on misconfig, and renders command hints)*
+- [x] Finish Telegram bot adapter + chat ID storage *(adapter upgraded with command hints + real HTTP delivery)*
+- [x] Implement reply parser (`EXECUTE`, `SNOOZE`, `THRESHOLD +/-X`, `SUMMARY`) *(see `Alerts::ReplyParser` + tests)*
+- [x] Ensure AlertDispatchJob fans out to real transports and logs delivery outcomes *(dispatcher instrumentation + JSON logs via `alerts.dispatch` events)*
 
 ## 4. OpenClaw Agent Workflow
 - [ ] Build HawiPay agent/skill that polls `/api/v1/opportunities`

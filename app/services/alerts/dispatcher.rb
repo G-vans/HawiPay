@@ -9,7 +9,7 @@ module Alerts
     def call
       return [] unless @opportunity
 
-      @subscriptions.filter_map do |subscription|
+      delivered = @subscriptions.filter_map do |subscription|
         next unless eligible?(subscription)
 
         event = subscription.alert_events.create!(
@@ -18,12 +18,15 @@ module Alerts
           status: :pending
         )
 
-        deliver(event)
+        deliver(event, subscription)
         event
       rescue StandardError => e
         Rails.logger.error("[Alerts::Dispatcher] Failed to enqueue #{subscription.id}: #{e.message}")
         nil
       end
+
+      Rails.logger.info("[Alerts::Dispatcher] Dispatched #{delivered.compact.size} alerts for opportunity #{@opportunity.provider}")
+      delivered
     end
 
     private
@@ -47,14 +50,23 @@ module Alerts
       }
     end
 
-    def deliver(event)
+    def deliver(event, subscription)
       adapter = @adapters[event.provider]
       unless adapter
         event.update!(status: :failed, error_message: "No adapter for #{event.provider}")
         return
       end
 
-      adapter.call(event)
+      ActiveSupport::Notifications.instrument(
+        "alerts.dispatch",
+        provider: event.provider,
+        subscription_id: subscription.id,
+        target: subscription.target,
+        corridor_id: subscription.corridor_id
+      ) do
+        adapter.call(event)
+      end
+
       event.update!(status: :dispatched, dispatched_at: Time.current)
     rescue StandardError => e
       event.update!(status: :failed, error_message: e.message)

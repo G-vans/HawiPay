@@ -26,7 +26,18 @@ module Alerts
       private
 
       def render_message(event)
-        "*HawiPay Alert*\n#{event.payload[:summary]}\nSavings: #{event.payload[:savings_bps]} bps\nRate: #{event.payload[:effective_rate]}"
+        <<~MSG
+          *HawiPay Alert*
+          #{event.payload[:summary]}
+          Savings: #{event.payload[:savings_bps]} bps
+          Rate: #{event.payload[:effective_rate]}
+
+          _Commands:_
+          EXECUTE [amount]
+          SNOOZE [minutes]
+          THRESHOLD +/-0.1%
+          SUMMARY
+        MSG
       end
     end
   end
