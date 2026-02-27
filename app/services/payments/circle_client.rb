@@ -2,9 +2,11 @@ module Payments
   class CircleClient
     API_BASE = ENV.fetch("CIRCLE_API_BASE", "https://api.circle.com").freeze
 
-    def initialize(api_key: ENV["CIRCLE_API_KEY"], profile_id: ENV["CIRCLE_PROFILE_ID"])
+    def initialize(api_key: ENV["CIRCLE_API_KEY"], profile_id: ENV["CIRCLE_PROFILE_ID"], destination_address: ENV["CIRCLE_DESTINATION_ADDRESS"], destination_chain: ENV.fetch("CIRCLE_DESTINATION_CHAIN", "ETH"))
       @api_key = api_key
       @profile_id = profile_id
+      @destination_address = destination_address
+      @destination_chain = destination_chain
     end
 
     def submit_transfer(execution)
@@ -39,14 +41,44 @@ module Payments
 
     def build_body(execution)
       {
-        idempotencyKey: "hawipay-#{execution.id}",
-        source: { type: "wallet", id: @profile_id || "demo-wallet" },
-        destination: { type: "blockchain", address: "demo-address" },
+        idempotencyKey: "hawipay-#{execution.id}-#{execution.created_at.to_i}",
+        source: source_wallet,
+        destination: destination_payload(execution),
         amount: {
-          amount: (execution.amount_cents / 100.0).round(2),
+          amount: format_amount(execution.amount_cents),
           currency: execution.source_currency
-        }
+        },
+        toAmount: {
+          currency: execution.destination_currency
+        },
+        description: "HawiPay payout #{execution.corridor.currency_pair}"
       }
+    end
+
+    def source_wallet
+      {
+        type: "wallet",
+        id: @profile_id.presence || ENV.fetch("CIRCLE_SOURCE_WALLET_ID", "demo-wallet")
+      }
+    end
+
+    def destination_payload(execution)
+      metadata = execution.corridor&.metadata || {}
+      destination = metadata.with_indifferent_access[:circle_destination] || {}
+
+      if destination[:type] == "wallet"
+        { type: "wallet", id: destination[:id] }
+      else
+        {
+          type: "blockchain",
+          address: destination[:address].presence || @destination_address || "demo-address",
+          chain: destination[:chain].presence || @destination_chain
+        }
+      end
+    end
+
+    def format_amount(cents)
+      (cents / 100.0).round(2)
     end
 
     def stub_response(execution)

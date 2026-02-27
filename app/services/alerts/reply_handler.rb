@@ -32,8 +32,12 @@ module Alerts
         corridor: subscription.corridor,
         amount_cents: subscription.preferred_amount_cents,
         source_currency: subscription.corridor.source_currency,
-        destination_currency: subscription.corridor.destination_currency
+        destination_currency: subscription.corridor.destination_currency,
+        initiated_by: "human",
+        auto_initiated: false
       ).call
+
+      status = execution.requires_manual_approval? ? "queued_for_manual_review" : "executed"
 
       Agents::DecisionLogger.record!(
         subscription: subscription,
@@ -42,10 +46,10 @@ module Alerts
         opportunity: current_opportunity,
         alert_event: event,
         auto_executed: false,
-        context: { execution_id: execution.id }
+        context: { execution_id: execution.id, status: status }
       )
 
-      { status: "executed", execution_id: execution.id }
+      { status: status, execution_id: execution.id }
     end
 
     def handle_snooze(minutes)

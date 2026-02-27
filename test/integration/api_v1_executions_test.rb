@@ -22,6 +22,22 @@ class ApiV1ExecutionsTest < ActionDispatch::IntegrationTest
     assert_equal "submitted", body.dig("data", "status")
   end
 
+  test "returns pending when manual approval required" do
+    post "/api/v1/executions", params: {
+      execution: {
+        corridor_id: @corridor.id,
+        amount_cents: 600_000,
+        source_currency: "GBP",
+        destination_currency: "KES",
+        route: "circle_x402"
+      }
+    }
+
+    assert_response :created
+    body = JSON.parse(response.body)
+    assert_equal "pending", body.dig("data", "status")
+  end
+
   test "lists executions" do
     @corridor.payment_executions.create!(
       amount_cents: 10_000,

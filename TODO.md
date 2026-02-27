@@ -24,9 +24,9 @@ Track remaining work from the architecture + rollout plan. Update as tasks move.
 - [x] Hook agent responses to alert replies (execute/hold/etc.) *(WhatsApp/Telegram replies POST to `/api/v1/alert_replies` handled by `Alerts::ReplyHandler`)*
 
 ## 5. Circle x402 Integration
-- [ ] Replace stubbed `Payments::ExecutionService` with real Circle API calls (signing + profile ID)
-- [ ] Verify webhook signatures + add transfer caps + dual-confirm rules
-- [ ] Expand tests covering happy paths + failure escalations
+- [x] Replace stubbed `Payments::ExecutionService` with real Circle API calls (signing + profile ID) *(policy gate + `Payments::CircleClient` now honor wallet IDs, destinations, and manual approval states)*
+- [x] Verify webhook signatures + add transfer caps + dual-confirm rules *(HMAC verification + `Payments::PolicyGate` enforcing caps/manual review + snooze logic)*
+- [x] Expand tests covering happy paths + failure escalations *(see `api_v1_executions_test`, `api_v1_circle_callbacks_test`, `payments/policy_gate_test`)*
 
 ## 6. Demo & Content Assets
 - [ ] Capture dashboard screenshots + terminal logs of end-to-end run

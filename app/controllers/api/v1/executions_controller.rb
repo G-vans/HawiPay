@@ -13,7 +13,9 @@ module Api
           amount_cents: execution_params[:amount_cents],
           source_currency: execution_params[:source_currency],
           destination_currency: execution_params[:destination_currency],
-          route: execution_params[:route] || "circle_x402"
+          route: execution_params[:route] || "circle_x402",
+          initiated_by: "api",
+          auto_initiated: false
         ).call
 
         render json: { data: presenter(execution) }, status: :created

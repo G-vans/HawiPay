@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_27_105600) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_27_111000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -78,12 +78,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_105600) do
 
   create_table "payment_executions", force: :cascade do |t|
     t.integer "amount_cents", null: false
+    t.string "approved_by"
     t.bigint "corridor_id", null: false
     t.datetime "created_at", null: false
     t.string "destination_currency", null: false
     t.text "error_message"
     t.string "external_id"
+    t.string "initiated_by", default: "agent", null: false
+    t.jsonb "policy_flags", default: {}, null: false
     t.jsonb "request_payload", default: {}, null: false
+    t.boolean "requires_manual_approval", default: false, null: false
     t.jsonb "response_payload", default: {}, null: false
     t.string "route", null: false
     t.string "source_currency", null: false
@@ -91,6 +95,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_105600) do
     t.datetime "updated_at", null: false
     t.index ["corridor_id"], name: "index_payment_executions_on_corridor_id"
     t.index ["external_id"], name: "index_payment_executions_on_external_id"
+    t.index ["initiated_by"], name: "index_payment_executions_on_initiated_by"
+    t.index ["requires_manual_approval"], name: "index_payment_executions_on_requires_manual_approval"
     t.index ["status"], name: "index_payment_executions_on_status"
   end
 

@@ -70,16 +70,27 @@ Endpoints:
 - `POST /api/v1/executions` – create a payment execution request (amount, corridor, currencies)
 - `GET /api/v1/executions` – inspect the execution log/status
 - `POST /api/v1/circle/callback` – mock (or real) webhook target that updates execution status
+- `POST /api/v1/alert_replies` – webhooks from WhatsApp/Telegram responding with `EXECUTE`, `SNOOZE`, etc.
 
 Environment variables:
 | Variable | Purpose |
 | --- | --- |
 | `CIRCLE_API_KEY` | If set, real Circle API calls will be attempted. Leave blank for stubbed responses. |
 | `CIRCLE_API_BASE` | Override API base (defaults to `https://api.circle.com`, but we simulate sandbox when no key). |
-| `CIRCLE_PROFILE_ID` | Wallet/profile identifier when hitting the real API. |
+| `CIRCLE_PROFILE_ID` / `CIRCLE_SOURCE_WALLET_ID` | Wallet/profile identifier for the business account source. |
+| `CIRCLE_DESTINATION_ADDRESS` / `CIRCLE_DESTINATION_CHAIN` | Default blockchain destination when corridor metadata doesn’t override it. |
+| `CIRCLE_WEBHOOK_SECRET` | HMAC secret used to verify incoming webhook signatures. Leave blank to skip verification (dev mode). |
 | `CIRCLE_CALLBACK_DELAY_SECONDS` | How long the simulator waits before marking an execution as completed (default 8s). |
+| `CIRCLE_MAX_AUTO_AMOUNT_CENTS` | Upper bound for auto-executed transfers. Above this, policy blocks agent-triggered payouts. |
+| `CIRCLE_MANUAL_CONFIRM_THRESHOLD_CENTS` | When exceeded, executions are queued as `pending` until a human approves. |
+| `CIRCLE_DAILY_CAP_CENTS` | Aggregate cap per day; once exceeded, new executions are rejected. |
 
-When no Circle credentials are present, the service generates deterministic stub transfers and uses `CircleCallbackJob` to mark them completed after a short delay—perfect for hackathon demos.
+When no Circle credentials are present, the service generates deterministic stub transfers and uses `CircleCallbackJob` to mark them completed after a short delay—perfect for hackathon demos. With credentials, the policy gate enforces caps/snoozes while the webhook controller verifies Circle signatures before accepting status updates.
+
+## HawiPay agent loop
+- `Agents::HawipayLoop` encapsulates the polling/decision workflow.
+- Run once with `bin/hawipay_agent` (used by cron) or wire into Solid Queue via `AgentLoopJob`.
+- Every execution + reply is logged to `AgentDecision` for audits, including when auto execution was blocked for manual review.
 
 ## Operations dashboard
 Visit `http://localhost:3000/dashboard` to see a lightweight console with:
