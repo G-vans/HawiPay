@@ -11,7 +11,8 @@ module Api
                              .values
                              .map(&:first)
 
-        opportunity = Decision::OpportunityBuilder.new(rates).call
+        corridor = Corridor.active.find_by(source_currency: GBP_TO_KES.first, destination_currency: GBP_TO_KES.last)
+        opportunity = Decision::OpportunityBuilder.new(rates, corridor: corridor).call
         render json: { data: Api::V1::OpportunityPresenter.new(opportunity).as_json }
       end
     end

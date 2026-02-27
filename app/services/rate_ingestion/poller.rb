@@ -38,7 +38,7 @@ module RateIngestion
     private
 
     def persist_snapshot(result)
-      RateSnapshot.create!(
+      snapshot = RateSnapshot.create!(
         provider: result.provider,
         source_currency: result.source_currency,
         destination_currency: result.destination_currency,
@@ -49,6 +49,8 @@ module RateIngestion
         recorded_at: result.recorded_at || Time.current,
         raw_payload: result.raw_payload
       )
+
+      RateSnapshots::AnalyticsCalculator.call(snapshot)
     end
 
     def emit_poll_metric(provider:, **payload)

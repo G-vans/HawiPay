@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_19_165028) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_27_100300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -76,18 +76,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_19_165028) do
   end
 
   create_table "rate_snapshots", force: :cascade do |t|
+    t.decimal "baseline_effective_rate", precision: 18, scale: 8
     t.datetime "created_at", null: false
     t.string "destination_currency", null: false
     t.decimal "effective_rate", precision: 18, scale: 8, null: false
     t.integer "fee_flat_cents", default: 0, null: false
     t.decimal "fee_percent", precision: 5, scale: 4, default: "0.0", null: false
+    t.decimal "percentile_rank", precision: 6, scale: 2
     t.string "provider", null: false
     t.decimal "rate", precision: 18, scale: 8, null: false
     t.jsonb "raw_payload", default: {}, null: false
     t.datetime "recorded_at", null: false
     t.string "source_currency", null: false
     t.datetime "updated_at", null: false
+    t.decimal "volatility_bps", precision: 12, scale: 2
+    t.index ["percentile_rank"], name: "index_rate_snapshots_on_percentile_rank"
     t.index ["provider", "recorded_at"], name: "index_rate_snapshots_on_provider_and_recorded_at"
+    t.index ["recorded_at"], name: "index_rate_snapshots_on_recorded_at"
     t.index ["source_currency", "destination_currency", "recorded_at"], name: "index_rate_snapshots_on_currency_and_time"
   end
 

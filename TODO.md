@@ -8,8 +8,8 @@ Track remaining work from the architecture + rollout plan. Update as tasks move.
 - [x] Expose polling metrics (latency, success rate) via Prometheus/logger *(ActiveSupport::Notifications + `config/initializers/rate_observability.rb`)*
 
 ## 2. Decision Engine Depth
-- [ ] Extend `Decision::OpportunityBuilder` with volatility percentiles + configurable thresholds
-- [ ] Persist historical spreads/percentiles for dashboard charts
+- [x] Extend `Decision::OpportunityBuilder` with volatility percentiles + configurable thresholds *(percentile/threshold fields surfaced via API presenter)*
+- [x] Persist historical spreads/percentiles for dashboard charts *(analytics columns on `rate_snapshots` + `RateSnapshots::AnalyticsCalculator`)*
 - [ ] Document corridor-specific rules in code comments/tests
 
 ## 3. Alert Transports & Reply Grammar
