@@ -4,8 +4,8 @@ Track remaining work from the architecture + rollout plan. Update as tasks move.
 
 ## 1. Rate Ingestion & Observability
 - [ ] Plug real credentials + HTTP clients into Wise, M-Pesa proxy, and crypto fetchers
-- [ ] Add retry/backoff + structured logging per fetcher
-- [ ] Expose polling metrics (latency, success rate) via Prometheus/logger
+- [x] Add retry/backoff + structured logging per fetcher *(Faraday retry + JSON instrumentation in `RateFetchers::BaseFetcher`)*
+- [x] Expose polling metrics (latency, success rate) via Prometheus/logger *(ActiveSupport::Notifications + `config/initializers/rate_observability.rb`)*
 
 ## 2. Decision Engine Depth
 - [ ] Extend `Decision::OpportunityBuilder` with volatility percentiles + configurable thresholds

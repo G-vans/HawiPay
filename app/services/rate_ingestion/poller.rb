@@ -20,12 +20,19 @@ module RateIngestion
     end
 
     def call
-      @fetchers.filter_map do |_provider, fetcher|
-        persist_snapshot(fetcher.call(source_currency: @source_currency, destination_currency: @destination_currency))
-      rescue StandardError => e
-        Rails.logger.error("[RateIngestion::Poller] #{fetcher.name} failed: #{e.message}")
-        nil
+      results = []
+      @fetchers.each do |provider, fetcher|
+        started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        begin
+          snapshot = fetcher.call(source_currency: @source_currency, destination_currency: @destination_currency)
+          results << persist_snapshot(snapshot)
+          emit_poll_metric(provider: provider, status: :persisted, duration_ms: elapsed_ms(started_at))
+        rescue StandardError => e
+          Rails.logger.error("[RateIngestion::Poller] #{fetcher.name} failed: #{e.message}")
+          emit_poll_metric(provider: provider, status: :error, duration_ms: elapsed_ms(started_at), error_class: e.class.name, error_message: e.message)
+        end
       end
+      results.compact
     end
 
     private
@@ -42,6 +49,19 @@ module RateIngestion
         recorded_at: result.recorded_at || Time.current,
         raw_payload: result.raw_payload
       )
+    end
+
+    def emit_poll_metric(provider:, **payload)
+      base_payload = {
+        provider: provider,
+        source_currency: @source_currency,
+        destination_currency: @destination_currency
+      }.merge(payload)
+      ActiveSupport::Notifications.instrument("rate_ingestion.poller", base_payload)
+    end
+
+    def elapsed_ms(started_at)
+      ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round(2)
     end
   end
 end
